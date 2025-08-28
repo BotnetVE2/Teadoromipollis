@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>I LOVE YOU <3</title>
+  <style>
+    :root {
+      --color-primario: #a7c7e7; /* Azul claro */
+      --color-acento: #4a90e2;   /* Azul más oscuro */
+      --color-fondo: #f4f4f9;      /* Fondo gris claro */
+      --color-texto: #333;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background-color: var(--color-fondo);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow: hidden;
+    }
+    .libro-container {
+      width: 90vw;
+      max-width: 500px;
+      height: 85vh;
+      max-height: 700px;
+      position: relative;
+      perspective: 1500px;
+    }
+    .pagina {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center; /* Centra el contenido verticalmente */
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      backface-visibility: hidden;
+      transform: translateX(100%);
+      transition: transform 0.6s ease-in-out, opacity 0.6s ease-in-out, visibility 0.6s;
+      overflow: hidden; /* Evita que el contenido se desborde */
+    }
+    .pagina-contenido {
+        width: 100%;
+        max-height: 100%; /* Asegura que no exceda la altura de la página */
+        overflow-y: auto; /* Scroll si el contenido es muy largo */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 10px; /* Espacio para la barra de scroll */
+    }
+    .pagina.activa {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      z-index: 10;
+    }
+    .pagina.saliendo {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    /* Estilos de la Portada */
+    .portada {
+      background: #e0eafc;
+      border: 10px solid var(--color-primario);
+      border-left-width: 40px;
+      cursor: pointer;
+      transform: translateX(0);
+    }
+    .portada .titulo {
+      font-size: 2.5em; color: var(--color-acento); font-weight: bold; text-align: center; letter-spacing: 4px;
+    }
+    .portada .titulo span {
+      display: inline-block; background-color: rgba(255,255,255,0.5); border-radius: 10px; padding: 5px 10px; margin: 0 3px; transform: rotate(-5deg);
+    }
+    .portada .imagen-portada {
+      width: 180px; /* Aumentado el tamaño */
+      height: 180px; /* Aumentado el tamaño */
+      margin: 25px auto; 
+      display: block;
+      object-fit: cover; /* Asegura que la imagen cubra el espacio */
+      border-radius: 50%; /* La hace circular */
+      border: 5px solid white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    .portada .etiqueta {
+      width: 80%; margin: 20px auto; border: 2px solid var(--color-primario); border-radius: 10px; background-color: white; padding: 10px; font-size: 1.1em; color: var(--color-acento); text-align: center; font-weight: bold;
+    }
+    .portada .inferior {
+      position: absolute; bottom: 20px; right: 30px; font-size: 0.9em; color: var(--color-acento); font-style: italic;
+    }
+    /* Estilos de las páginas interiores */
+    .pagina-interior {
+       background: repeating-linear-gradient(to bottom, #fff, #fff 29px, #eef2f7 29px, #eef2f7 30px);
+    }
+    .foto-grande {
+      width: 100%;
+      max-width: 350px;
+      height: auto;
+      max-height: 50%;
+      object-fit: contain;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      flex-shrink: 0; /* Evita que la imagen se encoja */
+    }
+    .texto-pagina {
+      text-align: center;
+      color: var(--color-texto);
+      font-size: 1em;
+      line-height: 1.5;
+      max-width: 95%;
+    }
+    .texto-pagina h2 {
+      color: var(--color-acento);
+      margin-bottom: 10px;
+      font-size: 1.5em;
+    }
+    /* Botones de navegación laterales */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background-color: rgba(167, 199, 231, 0.8);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 2em;
+      font-family: sans-serif;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      transition: all 0.3s ease;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      padding-bottom: 5px;
+    }
+    .nav-btn:hover {
+      background-color: var(--color-acento);
+      transform: translateY(-50%) scale(1.1);
+    }
+    .nav-btn:disabled {
+      background-color: #e0e0e0;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    #btn-anterior { left: -50px; }
+    #btn-siguiente { right: -50px; }
+    
+    .texto-final-link {
+        margin-top: 15px;
+        font-weight: bold;
+        color: var(--color-acento);
+        animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    #pagina-6 .foto-grande { cursor: pointer; }
+
+    @media (max-width: 600px) {
+      .libro-container { height: 90vh; width: 100vw; }
+      #btn-anterior { left: 5px; }
+      #btn-siguiente { right: 5px; }
+      .portada .titulo { font-size: 2em; }
+      .portada .imagen-portada { width: 150px; height: 150px; margin: 15px auto; }
+      .texto-pagina { font-size: 0.9em; }
+      .texto-pagina h2 { font-size: 1.2em; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="libro-container">
+    <!-- Portada -->
+    <div class="pagina portada activa" id="pagina-0" onclick="irAPagina(1)">
+      <div class="titulo"><span>N</span><span>O</span><span>T</span><span>E</span> BOOK</div>
+      <img class="imagen-portada" src="foto1.png" alt="Foto de Portada" onerror="this.src='https://placehold.co/180x180/a7c7e7/FFFFFF?text=❤️'">
+      <div class="etiqueta">I LOVE YOU MI POLLIS </div>
+      <div class="inferior">Con el corazoncito en la mano, Angel.</div>
+    </div>
+
+    <!-- Paginas de contenido -->
+    <div class="pagina pagina-interior" id="pagina-1">
+      <div class="pagina-contenido">
+        <img class="foto-grande" src="foto1.png" alt="Foto 1" onerror="this.src='https://placehold.co/350x400/aeefff/FFFFFF?text=Foto+1'">
+        <div class="texto-pagina">
+          <h2>Mi Pollis &lt;3...</h2>
+          <p>Cada vez que veo esta foto, no sabes lo que llego a sentir. Estar así, abrazándote, eres demasiado abrazable y quisiera estar asi contigo todo el dia. Entendi que tus sentimientos son puros, y quiero pedirte perdon si no los he sabido valorar :(, quiero que sepas que estoy dando lo mejor de mi, quiero lo mejor para nosotros. Eres es mi lugar feliz. &lt;3</p>
+        </div>
+      </div>
+    </div>
+    <div class="pagina pagina-interior" id="pagina-2">
+      <div class="pagina-contenido">
+        <img class="foto-grande" src="foto2.png" alt="Foto 2" onerror="this.src='https://placehold.co/350x400/ffc0cb/FFFFFF?text=Foto+2'">
+        <div class="texto-pagina">
+          <h2>Feliz dia mi niña bonita</h2>
+          <p>No tienes idea de cómo me pones loquito. Tu sonrisa, la forma de tus cejas, ese delineado perfecto... y cada foto que me mandas, cada vez me pongo mas loquito por ti mi princesa, nunca dejes e enviarme fotos, que aunque no lo creas, me alegras el dia con ese simple detalle de poder ver tu carita hermosa &lt;3333.</p>
+        </div>
+      </div>
+    </div>
+    <div class="pagina pagina-interior" id="pagina-3">
+      <div class="pagina-contenido">
+        <img class="foto-grande" src="foto3.png" alt="Foto 3" onerror="this.src='https://placehold.co/350x400/d4ecff/FFFFFF?text=Foto+3'">
+        <div class="texto-pagina">
+          <h2>Farrta de resspeto</h2>
+          <p>Quiero que sepas que no me importa lo que piensen los demás de que nos vean juntos. Lo único que me importa es tenerte a mi lado. Que se enoje quien se quiera enojar, que inventen faltas de respeto a la oficina si quieren, pero yo quiero estar es a tu lado si me lo permites :3.</p>
+        </div>
+      </div>
+    </div>
+    <div class="pagina pagina-interior" id="pagina-4">
+      <div class="pagina-contenido">
+        <img class="foto-grande" src="foto4.png" alt="Foto 4" onerror="this.src='https://placehold.co/350x400/ffe4f0/FFFFFF?text=Foto+4'">
+        <div class="texto-pagina">
+          <h2>Mi Promesa</h2>
+          <p>Estoy trabajando cada día para ser más presente en tu vida, para ser ese hombre que te mereces. Haré lo que sea necesario para verte sonreír, cueste lo que me cueste, espero no te aburras de mi en el proceso :(</p>
+        </div>
+      </div>
+    </div>
+    <div class="pagina pagina-interior" id="pagina-5">
+      <div class="pagina-contenido">
+        <img class="foto-grande" src="foto5.png" alt="Foto 5" onerror="this.src='https://placehold.co/350x400/aeefff/FFFFFF?text=Foto+5'">
+        <div class="texto-pagina">
+          <h2>Te quiero en mi vida</h2>
+          <p>Llegaste para sacarme de esta rutina monotona, eres a quien quisiera poder presumir y poder presentarte con todos como lo que eres, poder compartir contigo mas tiempo que el que nos brinda el dia, te quiero mucho mucho mucho y no te puedo sacar de mi mente :(((. </p>
+        </div>
+      </div>
+    </div>
+    <div class="pagina pagina-interior" id="pagina-6">
+      <div class="pagina-contenido">
+        <a href="https://www.youtube.com/watch?v=FvtNCtU7orA" target="_blank" style="text-decoration: none;">
+          <img class="foto-grande" src="foto6.png" alt="Foto 6" onerror="this.src='https://placehold.co/350x400/ffccdd/FFFFFF?text=Foto+6'">
+        </a>
+        <div class="texto-pagina">
+          <h2>Para ti, mi niña bonita...</h2>
+          <p>Esto es solo un poquito de todo lo que siento por ti. Gracias por llegar a mi vida y por hacerla mucho más bonita. Eres lo mejor que me ha pasado. <br>Con todo mi amor, Angel.</p>
+          <p class="texto-final-link">DALE CLICK A LA IMAGEN POR FAVOR &lt;3</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles de Navegación -->
+    <button class="nav-btn" id="btn-anterior" onclick="paginaAnterior()" style="visibility: hidden;">‹</button>
+    <button class="nav-btn" id="btn-siguiente" onclick="paginaSiguiente()" style="visibility: hidden;">›</button>
+  </div>
+
+  <script>
+    let paginaActual = 0;
+    const totalPaginas = 6;
+    const btnAnterior = document.getElementById('btn-anterior');
+    const btnSiguiente = document.getElementById('btn-siguiente');
+
+    function actualizarBotones() {
+      if (paginaActual === 0) {
+        btnAnterior.style.visibility = 'hidden';
+        btnSiguiente.style.visibility = 'hidden';
+        return;
+      }
+      btnAnterior.style.visibility = 'visible';
+      btnSiguiente.style.visibility = 'visible';
+      
+      btnAnterior.disabled = paginaActual === 1;
+      btnSiguiente.disabled = paginaActual === totalPaginas;
+    }
+
+    function irAPagina(numero) {
+      const paginaActiva = document.querySelector('.pagina.activa');
+      if (paginaActiva) {
+        paginaActiva.classList.add('saliendo');
+        
+        paginaActiva.addEventListener('transitionend', () => {
+          paginaActiva.classList.remove('activa', 'saliendo');
+        }, { once: true });
+      }
+      
+      const nuevaPagina = document.getElementById(`pagina-${numero}`);
+      if (nuevaPagina) {
+        setTimeout(() => {
+          nuevaPagina.classList.add('activa');
+          paginaActual = numero;
+          actualizarBotones();
+        }, 50);
+      }
+    }
+
+    function paginaSiguiente() {
+      if (paginaActual < totalPaginas) {
+        irAPagina(paginaActual + 1);
+      }
+    }
+
+    function paginaAnterior() {
+      if (paginaActual > 1) {
+        irAPagina(paginaActual - 1);
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      const paginaInicial = document.getElementById('pagina-0');
+      paginaInicial.classList.add('activa');
+      actualizarBotones();
+    });
+  </script>
+</body>
+</html>
